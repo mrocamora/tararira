@@ -69,7 +69,7 @@ def count_queries(files):
     return song_queries, singer_queries
 
 
-def pie_chart(ax, counts, labels):
+def pie_chart(ax, counts, labels, fontfamily=None):
     """Pie chart in the style of Matlab's pie with exploded slices and a gray
     colormap: slices go counterclockwise from the top, from black to white,
     and the number of queries is written inside each slice."""
@@ -81,7 +81,7 @@ def pie_chart(ax, counts, labels):
         startangle=90, counterclock=True, labeldistance=1.17,
         autopct=lambda p: f'{p * sum(counts) / 100:.0f}', pctdistance=0.68,
         wedgeprops={'edgecolor': 'black', 'linewidth': 0.8},
-        textprops={'fontsize': 10})
+        textprops={'fontsize': 10, 'fontfamily': fontfamily})
     # white numbers on the darkest slices
     for g, t in zip(grays, autotexts):
         t.set_color('white' if g < 0.3 else 'black')
@@ -91,15 +91,22 @@ def pie_chart(ax, counts, labels):
 def plot_queries(song_queries, singer_queries):
     """Pie charts of the queries per song (left) and per singer (right)."""
     import matplotlib.pyplot as plt
+    from matplotlib import font_manager
 
-    plt.rcParams['font.family'] = ['Helvetica', 'Arial', 'DejaVu Sans']
+    # Helvetica or Arial if installed (as in the paper figure), otherwise the
+    # default font. Only installed fonts are requested, so that matplotlib
+    # does not warn about missing ones (e.g. in Colab), and the font is set
+    # only for the texts of this figure (not globally)
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    fonts = [f for f in ('Helvetica', 'Arial') if f in installed]
+    fontfamily = fonts + ['DejaVu Sans'] if fonts else None
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.6, 4.1))
     # queries per song
     pie_chart(ax1, list(song_queries.values()),
-              [SONG_NAMES.get(s, str(s)) for s in song_queries])
+              [SONG_NAMES.get(s, str(s)) for s in song_queries], fontfamily)
     # queries per singer
     pie_chart(ax2, list(singer_queries.values()),
-              [rf'$\mathregular{{s_{{{s}}}}}$' for s in singer_queries])
+              [rf'$\mathregular{{s_{{{s}}}}}$' for s in singer_queries], fontfamily)
     fig.tight_layout()
     return fig
 
