@@ -190,9 +190,12 @@ def filter_bank(y, fs):
              (2032 / nyq, 'highpass')]
     bands = np.empty((len(y), len(specs)))
     for i, (wn, btype) in enumerate(specs):
-        # transfer function (b, a) form, as Matlab's butter/filter
-        b, a = signal.butter(6, wn, btype=btype)
-        bands[:, i] = signal.lfilter(b, a, y)
+        # Same Butterworth filters as the Matlab code (butter/filter), but as
+        # second-order sections: in transfer function (b, a) form, the 12th
+        # order 127-254 Hz bandpass loses precision (its poles are close to
+        # z = 1) and its frequency response shows a small ripple
+        sos = signal.butter(6, wn, btype=btype, output='sos')
+        bands[:, i] = signal.sosfilt(sos, y)
     return bands
 
 
