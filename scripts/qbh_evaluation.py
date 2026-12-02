@@ -130,18 +130,25 @@ def performance_measures(ranks):
 def evaluate_queries(files, dir_db=DIR_DB, jobs=None, verbose=True):
     """Evaluate a list of query files (in parallel, with ``jobs`` processes).
 
+    With ``verbose=True`` the result of each query is printed; with
+    ``verbose='progress'`` only a counter of processed queries, updated in place.
+
     Returns the list of results of ``evaluate_query``, in the order of the files.
     """
     results = []
     with ProcessPoolExecutor(max_workers=jobs) as ex:
         for ind_file, (audio_file, r) in enumerate(
                 zip(files, ex.map(evaluate_query, files, [dir_db] * len(files))), start=1):
-            if verbose:
+            if verbose == 'progress':
+                print(f'\rQueries processed: {ind_file}/{len(files)}', end='', flush=True)
+            elif verbose:
                 print('----------------------------------------------------')
                 print(f'Processing file ({ind_file}/{len(files)}) : {Path(audio_file).stem}')
                 print(f'Rank: {r["rank"]} ({Path(audio_file).stem})  Notes: {r["notes"]}  '
                       f'({r["step"]})')
             results.append(r)
+    if verbose == 'progress':
+        print()
     return results
 
 
