@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tararira"
+version = "1.0.0"
+description = "Tararira: a query-by-humming system"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.8"
+authors = [
+    { name = "Ernesto López" },
+    { name = "Martín Rocamora" },
+]
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "soundfile",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+notebooks = ["jupyterlab", "sounddevice"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tararira = ["database/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

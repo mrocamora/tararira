@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# outputs of the scripts
+results/
+
+# query dataset (download it from Zenodo)
+audio/queries/
+
+# OS
+.DS_Store
+
+# melody database downloaded from Zenodo
+data/
